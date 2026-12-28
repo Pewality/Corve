@@ -15,7 +15,23 @@ D.setFPS(30)
 dl = D.drawLine; dp = D.setPixel; tx = D.drawText
 sin = math.sin; cos = math.cos; sqrt = math.sqrt; atan2 = math.atan2; asin = math.asin; floor = math.floor
 import sys
-if '/Games/TeslaRoadster' not in sys.path: sys.path.append('/Games/TeslaRoadster')
+def findlib():
+    import os
+    c = ['/Games/TeslaRoadster']
+    try: c.append(__file__.rsplit('/', 1)[0] or '/')
+    except Exception: pass
+    try:
+        for d in os.listdir('/Games'): c.append('/Games/' + d)
+    except Exception: pass
+    c.append('/')
+    for d in c:
+        try:
+            if 'rgfx.py' in os.listdir(d):
+                if d not in sys.path: sys.path.append(d)
+                return
+        except Exception: pass
+try: import rgfx
+except ImportError: findlib()
 from rgfx import setcam, cam, pr, seg, clip, grid, bld, cockpit, drawcar, jets, splash, SX, SZ, FX, CX, CY
 
 STAR = []
