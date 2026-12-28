@@ -6,3 +6,8 @@ There are a lots of games that I created for the OGThumby that you can enjoy an 
 Game count is about 6 games 
 Utlitie count is 2 utilites 
 Simulation count is 1 simulation
+
+-Games in the arcade
+Games, 1-GardenGnomes
+Simulations, 0
+Utilities, 0
