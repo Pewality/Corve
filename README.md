@@ -6,9 +6,8 @@ There are a lots of games that I created for the OGThumby that you can enjoy an 
 Game count is about 21 games....Utlitie count is 5 utilites....Simulation count is 5 simulation
 
 -Games in the arcade
-Games, 1-GardenGnomes
-Simulations, 0
-Utilities, 0
+
+Games 1....Simulations 0....Utilities 0
 
 Order for putting the games in the arcade, 1 = ✅ = on the arcade, 0.5 = 🚀 = pull request made , 0 = ✔️ = project finished. 26 games = 6% in the arcade
 
