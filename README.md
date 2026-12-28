@@ -12,8 +12,56 @@ Games, 1-GardenGnomes
 Simulations, 0
 Utilities, 0
 
-d
+Order for putting the games in the arcade, 1 = ✅ = on the arcade, 0.5 = 🚀 = pull request made , 0 = ✔️ = project finished. 26 games = 6% in the arcade
 
-d
+GardenGnomes ✅
 
-d
+Planetoid 🚀
+
+FlightSim ✔️
+
+ThumbyChat ✔️
+
+FruitFlyBrain ✔️
+
+ThumbyNotes ✔️
+
+ThumbyCraft ✔️ (If PresentFox will put his on the arcade then I wont because his is better)
+
+Sandbox ✔️
+
+LavaSwing ✔️
+
+GrandThumbAuto ✔️
+
+IndyCar27 ✔️
+
+ThumbyUtil ✔️
+
+Swarmed ✔️
+
+PerpetualDiamond ✔️
+
+TeslaRoadster ✔️
+
+EscapeRoadCity ✔️
+
+JellyLab ✔️
+
+PinBall ✔️
+
+DrawingMachine ✔️
+
+Blocade ✔️
+
+GenArt ✔️
+
+TriDrive ✔️
+
+TinyNNWorld ✔️
+
+CookieClicker ✔️
+
+TinyLLM ✔️
+
+TinyOS ✔️
