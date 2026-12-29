@@ -1,0 +1,26 @@
+<FlightSim>
+------------------------------------------------------
+
+<Controls>
+Plane/jet   L/R = bank, Down = nose up, Up = nose down, A/B throttle
+
+HELI   (L/R = turn, Up = forward,) (Down = back, A climb, B descend), and (let go = hover)
+
+(Left+Right or Up+Down = Camera Control) (A+B = switching aircraft) (Holding A+B for 1 sec = map) 
+
+2. Instructions) 
+
+You need to click A to start and you will be in the settings to choose what to change or 
+do then you need to click start
+
+3. GUI)
+
+Throttel meter, altitude and speed, When falling fast toward the ground it will
+show that your sinking
+
+7. Gameover) 
+You have to crash on the ground or collide with another object
+-----------------------------------------------------
+
+Author: Pewality
+Version: 1.0 - First and Last version
