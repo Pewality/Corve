@@ -24,8 +24,9 @@ HELI = (((0, -0.2, 3), (-1, 0, 0.4), (1, 0, 0.4), (0, 1, -0.6), (0, 0.5, -6.5), 
 
 HELP = (("PLANE / JET", "L/R  BANK", "D UP U DOWN", "A/B THROTTLE"),
         ("-- HELI --", "L/R  TURN", "U FWD D BACK", "A UP B DOWN"),
-        ("-- ANY --", "A+B  SWITCH", "L+R  VIEW", "U+D  MAP"),
-        ("-- MAP --", "A/B  ZOOM", "L+R  MENU", "U+D  RESUME"),
+        ("-- A+B --", "TAP  SWITCH", "HOLD 1S  MAP", "A+B: CLOSE"),
+        ("-- CAMERA --", "L+R OR U+D", "OR ALL FOUR", "= NEXT VIEW"),
+        ("-- MAP --", "U/D  ZOOM", "A+B  CLOSE", "L+R  MENU"),
         ("-- MODES --", "RINGS: HOOPS", "LAND: RUNWAY"),
         ("-- FUEL --", "LAND AT RWY", "OR HELIPAD", "STOP: REFUEL"),
         ("-- ASSIST --", "AUTO LEVEL", "AUTO FLARE", "EASIER LAND"))
