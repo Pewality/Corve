@@ -4,7 +4,9 @@
 # MODES: FREE | RINGS (8 hoops, timed) | LAND (runway score).  OPTIONS: FUEL, ASSIST, WIND
 # PLANE/JET  L/R bank, D nose up, U nose down, A/B throttle
 # HELI       L/R turn, U forward, D back, A climb, B descend (let go = hover)
-# A+B switch aircraft (plane > jet > heli)   L+R view   U+D map/pause (A/B zoom, L+R quit)
+# A+B: tap = switch aircraft (plane > jet > heli), hold 1 s = map/pause (tap A+B again to close)
+# L+R, U+D or all four keys = next camera: 1ST PERSON > 3RD PERSON > CAM FAR > CAM TOP > CAM NEAR > CAM MID
+# On the map: U/D zoom, A+B close, L+R quit to the menu.  After a crash: A = retry, B = menu.
 import sys
 for _p in ("/Games/FlightSim", ""):
     if _p not in sys.path:
@@ -29,7 +31,9 @@ except Exception as _ex:      # e.g. firmware without viper: say so instead of c
 
 FPS = 30
 LOD_MIN = 0.45               # adaptive detail never drops below 45% draw distance
-CHASE_D, CHASE_H, EYE, HELI_EYE = 14.0, 4.0, 2.0, 1.2
+EYE, HELI_EYE = 2.0, 1.2
+CAMS = (None, (14, 4), (26, 8), (12, 22), (9, 3), (18, 5))           # camera 0 = cockpit; others = (distance, height) behind
+CAM_NAMES = ("1ST PERSON", "3RD PERSON", "CAM FAR", "CAM TOP", "CAM NEAR", "CAM MID")
 LAND_V, SINK, TAKEOFF_V = 75, 18, 50                     # plane landing limits / take-off speed
 HELI_V, HELI_REV, HELI_CLIMB, HELI_LAND_V, HELI_SINK = 45, 12, 20, 18, 10
 LK = (1.4, 1.0, 0.75)        # landing tolerance for EASY / NORMAL / HARD
@@ -119,7 +123,7 @@ def draw_hud(heli, py, gy, v, side, on_ground, tag, warn, clock):
         t(warn, 18, 0, 1)
 
 def show_map(px, pz, h):
-    """Pause + map: A/B zoom out/in, Up+Down resume, Left+Right quit. -> True to quit to the menu."""
+    """Pause + map: Up/Down zoom, A+B close, Left+Right quit. -> True to quit to the menu."""
     T = thumby
     keys = lambda: (T.buttonA.pressed(), T.buttonB.pressed(), T.buttonU.pressed(),
                     T.buttonD.pressed(), T.buttonL.pressed(), T.buttonR.pressed())
@@ -129,13 +133,13 @@ def show_map(px, pz, h):
     near = [99999, 99999]                    # nearest city / town
     for kind, cx, cz, hs in sets:
         near[kind] = min(near[kind], math.sqrt((cx - px) ** 2 + (cz - pz) ** 2))
-    zi, pa, pb = 1, False, False
+    zi, pu, pd = 1, False, False
     while True:
         a, b, u, d, l, r = keys()
-        if (u and d) or (l and r):
+        if (a and b) or (l and r):
             break
-        zi = max(0, min(2, zi + (a and not pa) - (b and not pb)))
-        pa, pb = a, b
+        zi = max(0, min(2, zi + (u and not pu) - (d and not pd)))     # Up zooms out, Down zooms in
+        pu, pd = u, d
         s = MAP_SCALES[zi]
         disp.fill(0)
         for kind, cx, cz, hs in sets:        # city = filled square, town = hollow square
@@ -159,7 +163,7 @@ def show_map(px, pz, h):
     return l and r
 
 def end_screen(msg, st):
-    """Result + stats. Returns True to fly again, False for the menu."""
+    """Result + stats. Returns True to fly again (A), False for the menu (B)."""
     secs = int(st[0])
     disp.fill(0)
     disp.drawText(msg, 36 - len(msg) * 3, 0, 1)
@@ -173,6 +177,7 @@ def end_screen(msg, st):
     while not (thumby.buttonA.pressed() or thumby.buttonB.pressed()):
         time.sleep_ms(20)
     return thumby.buttonA.pressed()
+
 
 # ---------------- rings ----------------
 def new_ring(x, y, z, a, heli):
@@ -255,13 +260,13 @@ def fly(cfg, rec, at=None, fuel0=100.0):
     global _snd
     mode, ac, sat, view, lvl, wnd, fu, asst, snd = cfg      # ac: 0 plane, 1 heli, 2 jet
     _snd = snd == 0
-    chase = view == 0
     lk, wscale = LK[lvl], WK[lvl]
     ring_r = 15.0 * math.sqrt(lk)
     px, py, pz, h, p, v, on_ground = start(mode, sat, ac, at)
     r, vy, thr, gy, lod, fuel = 0.0, 0.0, (0.0 if on_ground else 0.5), 0.0, 1.0, fuel0
     fc, tm, dist, rcount, msg, msg_t = 0, 0.0, 0.0, 0, "", 0
-    prev_lr = prev_ab = False
+    prev_cam = prev_ab = False
+    ab_t, cam = 0.0, (0 if view == 1 else 1)                # A+B hold timer, current camera
     rings = []
     if mode == 1:
         r0 = new_ring(px, py, pz, h, ac == 1)
@@ -286,16 +291,23 @@ def fly(cfg, rec, at=None, fuel0=100.0):
 
         a, b = thumby.buttonA.pressed(), thumby.buttonB.pressed()
         l, rt, u, d = thumby.buttonL.pressed(), thumby.buttonR.pressed(), thumby.buttonU.pressed(), thumby.buttonD.pressed()
-        if u and d:                          # Up+Down: map / pause
-            if show_map(px, pz, h):
-                return "QUIT", (tm, dist)
-            last = time.ticks_ms()
-            continue
-        if l and rt and not prev_lr:         # Left+Right: switch view
-            chase = not chase
-            msg, msg_t = ("CHASE" if chase else "1ST PERSON"), 25
-        prev_lr = l and rt
-        if a and b and not prev_ab:          # A+B: switch aircraft  plane > jet > heli > plane
+        combo = (l and rt) or (u and d)      # Left+Right, Up+Down or all four: next camera
+        if combo and not prev_cam:
+            cam = (cam + 1) % 6
+            msg, msg_t = CAM_NAMES[cam], 25
+        prev_cam = combo
+        chase = cam > 0
+        ab = a and b
+        if ab:                               # A+B held for 1 s: map / pause
+            ab_t += dt
+            if ab_t >= 1.0:
+                if show_map(px, pz, h):
+                    return "QUIT", (tm, dist)
+                last = time.ticks_ms()
+                prev_ab, ab_t = False, 0.0
+                continue
+        elif prev_ab:                        # A+B tapped: switch aircraft  plane > jet > heli > plane
+            ab_t = 0.0
             nac, jf = (2, 0, 1)[ac], (1.5 if ac == 2 else 1.0)
             if ac == 1 and on_ground and gy > 0:
                 msg = "NO ROOM"
@@ -313,7 +325,7 @@ def fly(cfg, rec, at=None, fuel0=100.0):
                 msg = ("PLANE", "HELI", "JET")[ac]
                 beep(500, 60)
             msg_t = 25
-        prev_ab = a and b
+        prev_ab = ab
 
         heli, jet = ac == 1, ac == 2
         jf = 1.5 if jet else 1.0                                # jet: faster, needs more speed to fly and land
@@ -455,7 +467,8 @@ def fly(cfg, rec, at=None, fuel0=100.0):
         # ---------------- draw ----------------
         disp.fill(0)
         if chase:
-            E.set_camera(px - sin(h) * CHASE_D, py + CHASE_H, pz - cos(h) * CHASE_D, h, -0.2 + p * 0.35, r * 0.4)
+            cd, ch = CAMS[cam]
+            E.set_camera(px - sin(h) * cd, py + ch, pz - cos(h) * cd, h, -0.9 * atan2(ch - 1, cd) + p * 0.35, r * 0.4)
         else:
             E.set_camera(px, py + (HELI_EYE if heli else EYE), pz, h, p, r)
         E.draw_world(h, 3 if lod > 0.7 else 2, lod, 1.25 if abs(p) < 0.55 else 3.0)
@@ -482,6 +495,8 @@ def fly(cfg, rec, at=None, fuel0=100.0):
         if fu:                                              # fuel gauge down the left edge
             disp.drawLine(0, 30, 0, 30 - int(fuel / 5), 1)
             disp.setPixel(1, 10, 1)
+        if ab_t > 0.2:                                      # A+B hold progress (1 s = map)
+            disp.drawLine(26, 29, 26 + int(20 * min(ab_t, 1.0)), 29, 1)
         if msg_t > 0:
             msg_t -= 1
             disp.drawText(msg, 36 - len(msg) * 3, 16, 1)
